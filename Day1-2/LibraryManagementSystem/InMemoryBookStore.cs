@@ -1,4 +1,5 @@
-﻿using LibraryManagementSystem.Models;
+﻿using LibraryManagementSystem.DTOs;
+using LibraryManagementSystem.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,10 +10,6 @@ namespace LibraryManagementSystem.Data
     {
         private readonly Dictionary<int, Book> _books = new();
         private readonly Dictionary<int, Author> _authors = new();
-
-
-       
-
 
         public void AddAuthor(Author author)
         {
@@ -27,9 +24,20 @@ namespace LibraryManagementSystem.Data
             return _authors.TryGetValue(id, out var author) ? author : null;
         }
 
-        public List<Author> GetAllAuthors()
+        public List<AuthorWithBookCount> GetAllAuthorsWithBookCount()
         {
-            return _authors.Values.ToList();
+            return _authors.Values
+                .GroupJoin(_books.Values,
+                    author => author.Id,
+                    book => book.Author.Id,
+                    (author,books)=> new AuthorWithBookCount
+                    {
+                        AuthorId = author.Id,
+                        AuthorName = author.Name,
+                        BookCount = books.Count()
+                    }
+                ).OrderByDescending(a => a.BookCount)
+                .ToList();
         }
 
 
@@ -63,11 +71,26 @@ namespace LibraryManagementSystem.Data
                 .ToList();
         }
 
-        public List<Book> GetByAuthor(string authorName)
+        public List<Book> GetBooksByAuthor(string authorName)
         {
             return _books.Values
                 .Where(b => b.Author.Name.Equals(authorName, StringComparison.OrdinalIgnoreCase))
                 .ToList();
+        }
+
+        public List<Book> GetAvailableBooks()
+        {
+            return _books.Values.Where(b=> b.IsAvailable).ToList();
+        }
+
+        public List<Book> SortBooksByYear()
+        {
+            return _books.Values.OrderBy(b => b.PublicationYear).ToList();
+        }
+
+        public List<Book> SortBooksByTitle()
+        {
+            return _books.Values.OrderBy(b => b.Title).ToList();
         }
 
         public void UpdateBook(Book book)

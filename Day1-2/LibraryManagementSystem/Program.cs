@@ -14,13 +14,16 @@ class Program
             Console.WriteLine("1. Add Author");
             Console.WriteLine("2. Add Book");
             Console.WriteLine("3. View All Books");
-            Console.WriteLine("4. View All Authors");
-            Console.WriteLine("5. Search by Title");
-            Console.WriteLine("6. Search by Author");
+            Console.WriteLine("4. View All Authors With Books Count");
+            Console.WriteLine("5. Search Books by Title");
+            Console.WriteLine("6. Search Books by Author");
             Console.WriteLine("7. Update Availability");
             Console.WriteLine("8. Delete Book");
             Console.WriteLine("9. Search by ISBN");
-            Console.WriteLine("10. Exit");
+            Console.WriteLine("10.Sort Books By Title");
+            Console.WriteLine("11.Sort Books By Year");
+            Console.WriteLine("12.Get All Available Books");
+            Console.WriteLine("0. Exit");
             Console.Write("Enter choice: ");
 
             var choice = Console.ReadLine();
@@ -42,7 +45,7 @@ class Program
                         break;
 
                     case "4":
-                        ViewAuthors(service);
+                        GetAllAuthors(service);
                         break;
 
                     case "5":
@@ -50,7 +53,7 @@ class Program
                         break;
 
                     case "6":
-                        SearchByAuthor(service);
+                        SearchBooksByAuthor(service);
                         break;
 
                     case "7":
@@ -64,6 +67,15 @@ class Program
                         SearchByISBN(service);
                         break;
                     case "10":
+                        SortBooksByTitle(service);
+                        break;
+                    case "11":
+                        SortBooksByYear(service);
+                        break;
+                    case "12":
+                        GetAvailableBooks(service);
+                        break;
+                    case "0":
                         exit = true;
                         break;
 
@@ -126,9 +138,9 @@ class Program
             Console.WriteLine(book);
     }
 
-    static void ViewAuthors(LibraryService service)
+    static void GetAllAuthors(LibraryService service)
     {
-        var authors = service.GetAllAuthors();
+        var authors = service.GetAllAuthorsWithBookCount();
 
         if (authors.Count == 0)
         {
@@ -137,7 +149,10 @@ class Program
         }
 
         foreach (var author in authors)
-            Console.WriteLine(author);
+        {
+            Console.WriteLine($"{author.AuthorName} (ID: {author.AuthorId}) - Books Written: {author.BookCount}");
+        }
+          
     }
 
     static void SearchByTitle(LibraryService service)
@@ -147,6 +162,25 @@ class Program
 
         var books = service.SearchByTitle(title);
 
+        foreach (var book in books)
+            Console.WriteLine(book);
+    }
+    static void SortBooksByTitle(LibraryService service)
+    {
+        var books = service.SortBooksByTitle();
+        foreach (var book in books)
+            Console.WriteLine(book);
+    }
+    static void SortBooksByYear(LibraryService service)
+    {
+        var books = service.SortBooksByYear();
+        foreach (var book in books)
+            Console.WriteLine(book);
+    }
+
+    static void GetAvailableBooks(LibraryService service)
+    {
+        var books = service.GetAvailableBooks();
         foreach (var book in books)
             Console.WriteLine(book);
     }
@@ -166,12 +200,12 @@ class Program
             Console.WriteLine(book);
         }
     }
-    static void SearchByAuthor(LibraryService service)
+    static void SearchBooksByAuthor(LibraryService service)
     {
         Console.Write("Enter author name: ");
         var author = Console.ReadLine()!;
 
-        var books = service.SearchByAuthor(author);
+        var books = service.SearchBooksByAuthor(author);
 
         foreach (var book in books)
             Console.WriteLine(book);

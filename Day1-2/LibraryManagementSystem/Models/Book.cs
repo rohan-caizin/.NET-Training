@@ -11,7 +11,7 @@
 
         public override string ToString()
         {
-            return $"[{Id}] '{Title}' by {Author.Name} (ISBN: {ISBN}, Year: {PublicationYear})";
+            return $"[{Id}] '{Title}' by {Author.Name} (ISBN: {ISBN}, Year: {PublicationYear}),IsAvailable: {IsAvailable}";
         }
     }
 }

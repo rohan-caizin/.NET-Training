@@ -1,5 +1,6 @@
 ﻿using LibraryManagementSystem.Models;
 using LibraryManagementSystem.Data;
+using LibraryManagementSystem.DTOs;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -26,9 +27,9 @@ namespace LibraryManagementSystem.Services
             return author;
         }
 
-        public List<Author> GetAllAuthors()
+        public List<AuthorWithBookCount> GetAllAuthorsWithBookCount()
         {
-            return _store.GetAllAuthors();
+            return _store.GetAllAuthorsWithBookCount();
         }
 
 
@@ -68,10 +69,14 @@ namespace LibraryManagementSystem.Services
             return _store.GetByISBN(ISBN);
         }
 
-        public List<Book> SearchByAuthor(string authorName)
+        public List<Book> SearchBooksByAuthor(string authorName)
         {
-            return _store.GetByAuthor(authorName);
+            return _store.GetBooksByAuthor(authorName);
         }
+        public List<Book> GetAvailableBooks() {
+            return _store.GetAvailableBooks();
+        }
+
 
         public Book? GetByISBN(string isbn)
         {
@@ -102,6 +107,16 @@ namespace LibraryManagementSystem.Services
         public void DeleteBook(int id)
         {
             _store.DeleteBook(id);
+        }
+
+        public List<Book> SortBooksByTitle()
+        {
+            return _store.SortBooksByTitle();
+        }
+
+        public List<Book> SortBooksByYear()
+        {
+            return _store.SortBooksByYear();
         }
     }
 }
