@@ -1,4 +1,5 @@
 ﻿using LibraryManagementSystem.DTOs;
+using LibraryManagementSystem.Exceptions;
 using LibraryManagementSystem.Models;
 using System;
 using System.Collections.Generic;
@@ -14,7 +15,7 @@ namespace LibraryManagementSystem.Data
         public void AddAuthor(Author author)
         {
             if (_authors.ContainsKey(author.Id))
-                throw new InvalidOperationException("Duplicate Author Id not allowed.");
+                throw new DuplicateEntityException("Author with same Id already exists.");
 
             _authors[author.Id] = author;
         }
@@ -44,7 +45,7 @@ namespace LibraryManagementSystem.Data
         public void AddBook(Book book)
         {
             if (_books.ContainsKey(book.Id))
-                throw new InvalidOperationException("Duplicate Book Id not allowed.");
+                throw new DuplicateEntityException("Book with same Id already exists.");
 
             _books[book.Id] = book;
         }
@@ -54,8 +55,9 @@ namespace LibraryManagementSystem.Data
             return _books.TryGetValue(id, out var book) ? book : null;
         }
 
-        public Book? GetByISBN(string isbn)
+        public async Task<Book?> GetByISBN(string isbn)
         {
+            await Task.Delay(1000);
             return _books.Values.FirstOrDefault(b => b.ISBN == isbn);
         }
 
@@ -64,15 +66,17 @@ namespace LibraryManagementSystem.Data
             return _books.Values.ToList();
         }
 
-        public List<Book> GetByTitle(string title)
+        public async Task<List<Book>> GetByTitle(string title)
         {
+            await Task.Delay(1000);
             return _books.Values
                 .Where(b => b.Title.Contains(title, StringComparison.OrdinalIgnoreCase))
                 .ToList();
         }
 
-        public List<Book> GetBooksByAuthor(string authorName)
+        public async Task<List<Book>> GetBooksByAuthor(string authorName)
         {
+            await Task.Delay(1000);
             return _books.Values
                 .Where(b => b.Author.Name.Equals(authorName, StringComparison.OrdinalIgnoreCase))
                 .ToList();
@@ -96,7 +100,7 @@ namespace LibraryManagementSystem.Data
         public void UpdateBook(Book book)
         {
             if (!_books.ContainsKey(book.Id))
-                throw new InvalidOperationException("Book not found.");
+                throw new EntityNotFoundException("Book not found.");
 
             _books[book.Id] = book;
         }
@@ -104,7 +108,7 @@ namespace LibraryManagementSystem.Data
         public void DeleteBook(int id)
         {
             if (!_books.Remove(id))
-                throw new InvalidOperationException("Book not found.");
+                throw new EntityNotFoundException("Book not found.");
         }
     }
 }

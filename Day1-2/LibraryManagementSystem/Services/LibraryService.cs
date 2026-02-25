@@ -1,6 +1,7 @@
 ﻿using LibraryManagementSystem.Models;
 using LibraryManagementSystem.Data;
 using LibraryManagementSystem.DTOs;
+using LibraryManagementSystem.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,6 +16,12 @@ namespace LibraryManagementSystem.Services
 
         public Author AddAuthor(string name, string email, DateOnly dob)
         {
+            if (string.IsNullOrWhiteSpace(name))
+                throw new ValidationException("Author name cannot be empty.");
+
+            if (string.IsNullOrWhiteSpace(email))
+                throw new ValidationException("Author email cannot be empty.");
+
             var author = new Author
             {
                 Id = _authorIdCounter++,
@@ -33,13 +40,22 @@ namespace LibraryManagementSystem.Services
         }
 
 
-        public Book AddBook(string title, string isbn, int authorId, int year)
+        public async Task<Book> AddBook(string title, string isbn, int authorId, int year)
         {
-            if (_store.GetByISBN(isbn) != null)
-                throw new InvalidOperationException("Duplicate ISBN not allowed.");
+            if (string.IsNullOrWhiteSpace(title))
+                throw new ValidationException("Title cannot be empty.");
+
+            if (string.IsNullOrWhiteSpace(isbn))
+                throw new ValidationException("ISBN cannot be empty.");
+
+            if (year <= 0)
+                throw new ValidationException("Invalid publication year.");
+
+            if (await _store.GetByISBN(isbn) != null)
+                throw new DuplicateEntityException("Duplicate ISBN not allowed.");
 
             var author = _store.GetAuthorById(authorId)
-                ?? throw new InvalidOperationException("Author not found.");
+                ?? throw new EntityNotFoundException("Author not found.");
 
             var book = new Book
             {
@@ -60,16 +76,16 @@ namespace LibraryManagementSystem.Services
             return _store.GetAllBooks();
         }
 
-        public List<Book> SearchByTitle(string title)
+        public Task<List<Book>> SearchByTitle(string title)
         {
             return _store.GetByTitle(title);
         }
-        public Book? SearchByISBN(string ISBN)
+        public Task<Book?> SearchByISBN(string ISBN)
         {
             return _store.GetByISBN(ISBN);
         }
 
-        public List<Book> SearchBooksByAuthor(string authorName)
+        public Task<List<Book>> SearchBooksByAuthor(string authorName)
         {
             return _store.GetBooksByAuthor(authorName);
         }
@@ -78,15 +94,18 @@ namespace LibraryManagementSystem.Services
         }
 
 
-        public Book? GetByISBN(string isbn)
-        {
-            return _store.GetByISBN(isbn);
-        }
+        //public Task<Book?> GetByISBN(string isbn)
+        //{
+        //    return _store.GetByISBN(isbn);
+        //}
 
         public void UpdateBook(int id, string newTitle, int newYear)
         {
+            if (string.IsNullOrWhiteSpace(newTitle))
+                throw new ValidationException("Title cannot be empty.");
+
             var book = _store.GetById(id)
-                ?? throw new InvalidOperationException("Book not found.");
+                ?? throw new EntityNotFoundException("Book not found.");
 
             book.Title = newTitle;
             book.PublicationYear = newYear;
@@ -96,8 +115,9 @@ namespace LibraryManagementSystem.Services
 
         public void UpdateAvailability(int id, bool status)
         {
+
             var book = _store.GetById(id)
-                ?? throw new InvalidOperationException("Book not found.");
+                ?? throw new EntityNotFoundException("Book not found.");
 
             book.IsAvailable = status;
 

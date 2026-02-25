@@ -3,7 +3,7 @@ using System;
 
 class Program
 {
-    static void Main()
+    static async Task Main()
     {
         var service = new LibraryService();
         bool exit = false;
@@ -37,7 +37,7 @@ class Program
                         break;
 
                     case "2":
-                        AddBook(service);
+                        await AddBook(service);
                         break;
 
                     case "3":
@@ -49,11 +49,11 @@ class Program
                         break;
 
                     case "5":
-                        SearchByTitle(service);
+                        await SearchByTitle(service);
                         break;
 
                     case "6":
-                        SearchBooksByAuthor(service);
+                        await SearchBooksByAuthor(service);
                         break;
 
                     case "7":
@@ -64,7 +64,7 @@ class Program
                         DeleteBook(service);
                         break;
                     case "9":
-                        SearchByISBN(service);
+                        await SearchByISBN(service);
                         break;
                     case "10":
                         SortBooksByTitle(service);
@@ -106,7 +106,7 @@ class Program
         Console.WriteLine($"Author added: {author}");
     }
 
-    static void AddBook(LibraryService service)
+    static async Task AddBook(LibraryService service)
     {
         Console.Write("Enter Title: ");
         var title = Console.ReadLine()!;
@@ -120,7 +120,7 @@ class Program
         Console.Write("Enter Publication Year: ");
         int year = int.Parse(Console.ReadLine()!);
 
-        var book = service.AddBook(title, isbn, authorId, year);
+        var book = await service.AddBook(title, isbn, authorId, year);
         Console.WriteLine($"Book added: {book}");
     }
 
@@ -155,12 +155,12 @@ class Program
           
     }
 
-    static void SearchByTitle(LibraryService service)
+    static async Task SearchByTitle(LibraryService service)
     {
         Console.Write("Enter title: ");
         var title = Console.ReadLine()!;
 
-        var books = service.SearchByTitle(title);
+        var books = await service.SearchByTitle(title);
 
         foreach (var book in books)
             Console.WriteLine(book);
@@ -184,12 +184,12 @@ class Program
         foreach (var book in books)
             Console.WriteLine(book);
     }
-    static void SearchByISBN(LibraryService service)
+    static async Task SearchByISBN(LibraryService service)
     {
         Console.Write("Enter ISBN: ");
         var isbn = Console.ReadLine()!;
 
-        var book = service.SearchByISBN(isbn);
+        var book = await service.SearchByISBN(isbn);
 
         if (book == null)
         {
@@ -200,12 +200,12 @@ class Program
             Console.WriteLine(book);
         }
     }
-    static void SearchBooksByAuthor(LibraryService service)
+    static async Task SearchBooksByAuthor(LibraryService service)
     {
         Console.Write("Enter author name: ");
         var author = Console.ReadLine()!;
 
-        var books = service.SearchBooksByAuthor(author);
+        var books = await service.SearchBooksByAuthor(author);
 
         foreach (var book in books)
             Console.WriteLine(book);
